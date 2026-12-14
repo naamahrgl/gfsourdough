@@ -170,3 +170,4 @@
 .user-menu-signout:hover {
   background: color-mix(in srgb, var(--color-error, #c0392b) 8%, transparent);
 }
+a.user-menu-signout { display: block; text-decoration: none; }

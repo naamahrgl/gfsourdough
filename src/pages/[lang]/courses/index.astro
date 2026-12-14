@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductGrid from '../../../components/ProductGrid.tsx';
+import { languages, type Lang } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang;
+const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const t = useTranslations(currentLang);
+---
+
+<BaseLayout lang={currentLang} pageTitle={t('courses.title')} description={t('courses.title')}>
+  <h1 class="text-2xl font-semibold pt-10 text-black">{t('courses.title')}</h1>
+  <p id="not-owned" class="hidden mt-4 px-4 py-2 rounded-full bg-gray-100 text-sm text-gray-700">
+    {t('courses.notOwned')}
+  </p>
+  <p id="login-needed" class="hidden mt-4 px-4 py-2 rounded-full bg-gray-100 text-sm text-gray-700">
+  <a href={`/${currentLang}/login`} class="underline">{t('courses.loginRequired')}</a>
+</p>
+  <ProductGrid client:only="react" lang={currentLang} onlyCourses />
+</BaseLayout>
+
+<script>
+  const q = new URLSearchParams(window.location.search);
+  if (q.has('notowned')) document.getElementById('not-owned')?.classList.remove('hidden');
+  if (q.has('login')) document.getElementById('login-needed')?.classList.remove('hidden');
+</script>

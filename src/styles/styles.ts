@@ -77,3 +77,45 @@ export const addToCartBtn = "px-4 py-2 bg-black text-white rounded text-sm";
 export const langSwitcher = "flex items-center gap-2 text-sm ";
 export const langSwitcherIcon = "w-4 h-4 shrink-0";
 export const langSwitcherSelect = "bg-transparent border rounded px-2 py-1 text-sm cursor-pointer";
+// ---- Buttons ----
+export const primaryBtn = "w-full sm:w-auto sm:self-start inline-flex items-center justify-center px-8 py-3 bg-black text-white rounded-full text-sm font-medium hover:bg-gray-800 transition-colors";
+export const secondaryBtn = "w-full sm:w-auto sm:self-start inline-flex items-center justify-center px-8 py-3 border border-gray-300 text-black rounded-full text-sm font-medium hover:border-black transition-colors";
+
+// ---- Course page ----
+export const courseWrap = "w-full max-w-5xl mx-auto px-4 py-6 sm:py-10 flex flex-col gap-6 text-black";
+export const courseBack = "inline-flex items-center gap-2 self-start text-sm text-gray-500 hover:text-black transition-colors";
+export const courseHead = "flex flex-wrap items-center gap-3";
+export const courseTitle = "text-xl sm:text-2xl font-semibold";
+export const completedBadge = "text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-700";
+export const courseLayout = "flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_20rem] lg:gap-10 lg:items-start";
+export const courseMain = "flex flex-col gap-5 min-w-0";
+export const videoFrame = "w-full aspect-video rounded-3xl border-0 bg-gray-100";
+export const lessonHeading = "text-lg font-medium";
+export const nextBtn = "w-full sm:w-auto sm:self-start inline-flex items-center justify-center gap-3 px-10 py-4 bg-black text-white rounded-full text-base font-medium cursor-pointer hover:bg-gray-800 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed";
+export const coursePanel = "rounded-3xl border border-gray-200 p-5 lg:sticky lg:top-6";
+export const panelHead = "flex items-center justify-between mb-5";
+export const panelTitle = "text-sm text-gray-500";
+export const panelCount = "text-sm font-medium";
+export const lessonRow = "relative flex pb-6 last:pb-0";
+export const lessonLink = "group flex items-start gap-4 w-full";
+export const lessonText = "pt-1 text-sm leading-snug text-gray-500 group-hover:text-black transition-colors";
+export const lessonTextActive = "pt-1 text-sm leading-snug text-black font-medium";
+const dotBase = "w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs";
+export const dotDone = `${dotBase} bg-black text-white`;
+export const dotCurrent = `${dotBase} border-2 border-black bg-white text-black font-medium`;
+export const dotTodo = `${dotBase} border border-gray-300 bg-white text-gray-400`;
+const railBase = "absolute start-[13px] top-7 bottom-0 w-0.5";
+export const railDone = `${railBase} bg-black`;
+export const railTodo = `${railBase} bg-gray-200`;
+
+// ---- Account page ----
+export const accountWrap = "w-full max-w-3xl mx-auto px-4 py-8 sm:py-12 flex flex-col gap-8 text-black";
+export const accountHeading = "text-2xl font-semibold";
+export const accountSub = "text-sm text-gray-500 mt-1";
+export const accountSection = "flex flex-col gap-4";
+export const accountSectionTitle = "text-sm text-gray-500";
+export const accountCard = "rounded-3xl border border-gray-200 p-5 sm:p-6 flex flex-col gap-4";
+export const accountCardTitle = "text-lg font-medium";
+export const accountCardMeta = "text-sm text-gray-500 mt-1";
+export const progressTrack = "h-1.5 w-full rounded-full bg-gray-200 overflow-hidden";
+export const progressFill = "h-full rounded-full bg-black transition-all duration-500";

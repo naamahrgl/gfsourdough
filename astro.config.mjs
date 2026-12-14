@@ -11,7 +11,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-    site: "https://naamaofir.com",
+    site: "https://gfsourdough.netlify.app/",
 
   integrations: [react(), sitemap(), icon()],
 

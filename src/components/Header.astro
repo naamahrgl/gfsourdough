@@ -6,25 +6,30 @@ import CartIndicator from './CartIndicator.tsx'
 import { Icon } from 'astro-icon/components';
 import HeaderAuthWidget from '../components/auth/HeaderAuthWidget.tsx';
 import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 ---
 <header class={header} dir="rtl" >
   <div class="flex w-full items-center justify-between lg:justify-start lg:flex-col">
       
     <div class={logo}>
-  <HeaderAuthWidget
+<HeaderAuthWidget
   client:only="react"
   loginHref={`/${lang}/login`}
+  accountHref={`/${lang}/account`}
+  accountLabel={t('nav.account')}
+  signOutLabel={t('nav.signOut')}
   buttonClassName={cartButton}
   iconClassName={iconButton}
 />
       <a href="/">
-        <img src="/Logo.jpg" alt="Logo" class="w-auto" />
+        <img src="/Logo.jpg" alt="Logo" class="w-64 " />
       </a>
       <button class={cartButton} aria-label="View shopping cart" id="cart-trigger">
         <Icon name="fa6-solid:basket-shopping" class={iconButton} />

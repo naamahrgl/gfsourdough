@@ -1,0 +1,132 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { languages, isRtl, type Lang } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/utils';
+import { getCourse, lessons, muxEmbedUrl } from '../../../lib/courses';
+import {
+  courseWrap, courseBack, courseHead, courseTitle, completedBadge, courseLayout, courseMain,
+  videoFrame, lessonHeading, nextBtn, coursePanel, panelHead, panelTitle, panelCount,
+  lessonRow, lessonLink, lessonText, lessonTextActive, dotDone, dotCurrent, dotTodo,
+  railDone, railTodo,
+} from '../../../styles/styles';
+
+const { lang, courseId } = Astro.params;
+const siteLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const t = useTranslations(siteLang);
+
+const course = getCourse(courseId);
+const user = Astro.locals.user;
+if (!course) return Astro.redirect(`/${siteLang}/courses`);
+if (!user) return Astro.redirect(`/${siteLang}/courses?login=1`);
+
+const { data: row } = await Astro.locals.supabase
+  .from('course_progress')
+  .select('lesson_id, completed_at')
+  .eq('user_id', user.id)
+  .eq('course_id', courseId!)
+  .maybeSingle();
+
+if (!row) return Astro.redirect(`/${siteLang}/courses?notowned=1`);
+
+const ids = course.lessons;
+const courseLang = course.lang;
+const courseDir = isRtl(courseLang) ? 'rtl' : 'ltr';
+const base = `/${siteLang}/courses/${courseId}`;
+
+// Saved position. Unknown or empty = first lesson.
+const currentIndex = Math.max(0, ids.indexOf(row.lesson_id ?? ''));
+const finished = !!row.completed_at && currentIndex === ids.length - 1;
+
+// Lesson on screen: ?lesson=... if valid, otherwise the saved one.
+const requested = Astro.url.searchParams.get('lesson') ?? '';
+const viewedIndex = ids.includes(requested) ? ids.indexOf(requested) : currentIndex;
+const viewedId = ids[viewedIndex];
+const viewed = lessons[viewedId];
+const isLast = viewedIndex === ids.length - 1;
+const courseName = course.title[courseLang];
+---
+
+<BaseLayout lang={siteLang} pageTitle={courseName} description={courseName}>
+  <section class={courseWrap}>
+    <a href={`/${siteLang}/account`} class={courseBack}>
+      <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      {t('course.back')}
+    </a>
+
+    <div class={courseHead}>
+      <h1 class={courseTitle} lang={courseLang} dir={courseDir}>{courseName}</h1>
+      {row.completed_at && <span class={completedBadge}>{t('course.completed')}</span>}
+    </div>
+
+    <div class={courseLayout}>
+      <div class={courseMain}>
+        <iframe
+          src={muxEmbedUrl(viewed.mux[courseLang])}
+          class={videoFrame}
+          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+          allowfullscreen
+        ></iframe>
+
+        <h2 class={lessonHeading} lang={courseLang} dir={courseDir}>{viewed.title[courseLang]}</h2>
+
+        <button id="next-btn" class={nextBtn} data-course={courseId} data-lesson={viewedId} data-href={base}>
+          <span>{isLast ? t('course.finish') : t('course.next')}</span>
+          {!isLast && (
+            <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          )}
+        </button>
+        <p id="next-error" class="hidden text-sm text-red-600">{t('course.error')}</p>
+      </div>
+
+      <aside class={coursePanel} aria-label={t('course.lessons')}>
+        <div class={panelHead}>
+          <h3 class={panelTitle}>{t('course.lessons')}</h3>
+          <span class={panelCount}>{currentIndex + 1} / {ids.length}</span>
+        </div>
+        <ol>
+          {ids.map((id, i) => {
+            const done = i < currentIndex || (finished && i === currentIndex);
+            const isCurrent = i === currentIndex && !done;
+            return (
+              <li class={lessonRow}>
+                <a href={`${base}?lesson=${id}`} class={lessonLink} aria-current={i === viewedIndex ? 'page' : undefined}>
+                  <span class={done ? dotDone : isCurrent ? dotCurrent : dotTodo}>{done ? '✓' : i + 1}</span>
+                  <span class={i === viewedIndex ? lessonTextActive : lessonText} lang={courseLang} dir={courseDir}>
+                    {lessons[id].title[courseLang]}
+                  </span>
+                </a>
+                {i < ids.length - 1 && (
+                  <span class={i < currentIndex ? railDone : railTodo} aria-hidden="true"></span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('next-btn') as HTMLButtonElement | null;
+  const err = document.getElementById('next-error');
+
+  btn?.addEventListener('click', async () => {
+    btn.disabled = true;
+    err?.classList.add('hidden');
+    try {
+      const res = await fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId: btn.dataset.course, lessonId: btn.dataset.lesson }),
+      });
+      if (!res.ok) throw new Error('failed');
+      window.location.href = btn.dataset.href!; // opens the saved lesson (the next one)
+    } catch {
+      btn.disabled = false;
+      err?.classList.remove('hidden');
+    }
+  });
+</script>

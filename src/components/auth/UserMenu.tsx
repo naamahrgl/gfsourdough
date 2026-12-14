@@ -4,6 +4,9 @@ import './auth.css';
 
 interface UserMenuProps {
   loginHref?: string;
+  accountHref?: string;
+  accountLabel?: string;
+  signOutLabel?: string;
   buttonClassName?: string;
   iconClassName?: string;
 }
@@ -26,7 +29,14 @@ const PersonIcon = ({ className }: { className?: string }) => (
  * (e.g. your `cartButton`/`iconButton` classes) so this matches the rest
  * of the header visually.
  */
-export function UserMenu({ loginHref = '/login', buttonClassName, iconClassName }: UserMenuProps) {
+export function UserMenu({
+  loginHref = '/login',
+  accountHref = '/account',
+  accountLabel = 'Account',
+  signOutLabel = 'Sign out',
+  buttonClassName,
+  iconClassName,
+}: UserMenuProps) {
   const { isAuthenticated, profile, user, signOut, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -72,9 +82,10 @@ export function UserMenu({ loginHref = '/login', buttonClassName, iconClassName 
       {open && (
         <div className="user-menu-dropdown">
           <p className="user-menu-name">{displayName}</p>
-          <button className="user-menu-signout" onClick={handleSignOut}>
-            Sign out
-          </button>
+<a href={accountHref} className="user-menu-signout">{accountLabel}</a>
+<button className="user-menu-signout" onClick={handleSignOut}>
+  {signOutLabel}
+</button>
         </div>
       )}
     </div>

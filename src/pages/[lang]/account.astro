@@ -1,0 +1,85 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { languages, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+import { getCourse } from '../../lib/courses';
+import {
+  accountWrap, accountHeading, accountSub, accountSection, accountSectionTitle,
+  accountCard, accountCardTitle, accountCardMeta, progressTrack, progressFill,
+  primaryBtn, secondaryBtn,
+} from '../../styles/styles';
+
+const { lang } = Astro.params;
+const siteLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const t = useTranslations(siteLang);
+
+const user = Astro.locals.user;
+if (!user) {
+  return Astro.redirect(`/${siteLang}/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+}
+
+const { data: profile } = await Astro.locals.supabase
+  .from('profiles')
+  .select('full_name')
+  .eq('id', user.id)
+  .maybeSingle();
+
+const { data: rows } = await Astro.locals.supabase
+  .from('course_progress')
+  .select('course_id, lesson_id, completed_at')
+  .eq('user_id', user.id)
+  .order('updated_at', { ascending: false });
+
+const myCourses = (rows ?? []).flatMap((row) => {
+  const course = getCourse(row.course_id);
+  if (!course) return []; // ignore rows of unknown courses
+  const total = course.lessons.length;
+  const index = Math.max(0, course.lessons.indexOf(row.lesson_id ?? ''));
+  const finished = !!row.completed_at && index === total - 1;
+  return [{
+    id: row.course_id as string,
+    title: course.title[siteLang],
+    meta: `${languages[course.lang]} · ${finished ? t('course.completed') : `${t('account.lesson')} ${index + 1} / ${total}`}`,
+    percent: finished ? 100 : Math.round((index / total) * 100),
+    label: finished ? t('account.review') : index > 0 ? t('account.resume') : t('account.start'),
+  }];
+});
+
+const name = profile?.full_name || user.email;
+---
+
+<BaseLayout lang={siteLang} pageTitle={t('account.title')} description={t('account.title')}>
+  <section class={accountWrap}>
+    <div>
+      <h1 class={accountHeading}>{t('account.title')}</h1>
+      <p class={accountSub}>{name}</p>
+    </div>
+
+    <div class={accountSection}>
+      <h2 class={accountSectionTitle}>{t('account.myCourses')}</h2>
+
+      {myCourses.length === 0 ? (
+        <p class="text-gray-600">{t('account.noCourses')}</p>
+      ) : (
+        myCourses.map((c) => (
+          <article class={accountCard}>
+            <div>
+              <h3 class={accountCardTitle}>{c.title}</h3>
+              <p class={accountCardMeta}>{c.meta}</p>
+            </div>
+            <div class={progressTrack} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={c.percent}>
+              <div class={progressFill} style={`width:${c.percent}%`}></div>
+            </div>
+            <a href={`/${siteLang}/courses/${c.id}`} class={primaryBtn}>{c.label}</a>
+          </article>
+        ))
+      )}
+    </div>
+
+    <a href={`/${siteLang}/courses`} class={secondaryBtn}>
+      {myCourses.length ? t('account.moreCourses') : t('account.browseCourses')}
+    </a>
+  </section>
+</BaseLayout>

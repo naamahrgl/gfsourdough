@@ -10,6 +10,7 @@ export interface CartItem {
   fulfillment: 'digital' | 'physical' | 'hybrid';
   pickupOnly?: boolean;
   variantLabel?: string; // e.g. "Sourdough type: Rye" — for display in drawer
+  courseId?: string; // e.g. weekly_wet_he — used at checkout to create course_progress
 }
 
 const STORAGE_KEY = 'cart';

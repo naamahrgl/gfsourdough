@@ -24,9 +24,11 @@ export default function AuthPage({ redirectTo = '/', initialView = 'login', lang
       <AuthPanel
         initialView={initialView}
         lang={lang}
-        onSuccess={() => {
-          window.location.href = redirectTo;
-        }}
+onSuccess={() => {
+  const next = new URLSearchParams(window.location.search).get('next');
+  const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : redirectTo;
+  window.location.href = safe;
+}}
       />
     </AuthProvider>
   );

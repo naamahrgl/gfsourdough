@@ -12,5 +12,5 @@ const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
 ---
  
 <BaseLayout lang={currentLang} pageTitle="Log in" description="Log in to your account">
-  <AuthPage client:only="react" lang={currentLang} redirectTo={`/${currentLang}/dashboard`} />
+  <AuthPage client:only="react" lang={currentLang} redirectTo={`/${currentLang}/account`} />
 </BaseLayout>
