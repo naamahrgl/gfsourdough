@@ -1,12 +1,14 @@
 import type { Lang } from '../i18n/config';
 import { languages } from '../i18n/config';
 import { langSwitcher, langSwitcherIcon, langSwitcherSelect } from '../styles/styles';
+import { saveLang } from '../i18n/langCookie';
 
 export default function LanguageSwitcherReact({ lang }: { lang: Lang }) {
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newLang = e.target.value;
     const segments = window.location.pathname.split('/').filter(Boolean);
     segments[0] = newLang;
+    saveLang(newLang);
     window.location.href = '/' + segments.join('/') + '/';
   };
 

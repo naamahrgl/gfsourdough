@@ -26,12 +26,14 @@ const currentPath = Astro.url.pathname;
 </div>
 
 <script>
+  import { saveLang } from '../i18n/langCookie';
   document.querySelectorAll<HTMLSelectElement>('[data-lang-select]').forEach((select) => {
     select.addEventListener('change', (e) => {
       const target = e.target as HTMLSelectElement;
       const currentPath = target.dataset.currentPath || '/';
       const segments = currentPath.split('/').filter(Boolean);
       segments[0] = target.value;
+      saveLang(target.value);
       window.location.href = '/' + segments.join('/') + '/';
     });
   });

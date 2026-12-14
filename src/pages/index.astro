@@ -1,34 +1,19 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ProductGrid from '../components/ProductGrid.tsx';
-import { languages, type Lang } from '../i18n/config';
+export const prerender = false;
 
+import { pickLang } from '../i18n/detect';
 
-import MediaGallery from "../components/Gallery";
-import { getCollection } from "astro:content";
-import { mapToMediaItem } from "../lib/mapToMediaItem";
+const lang = pickLang(
+  Astro.cookies.get('lang')?.value,
+  Astro.request.headers.get('accept-language')
+);
 
-const projects = await getCollection("media");
-
-const homeProjects = projects
-  .filter((p) => p.data.homepage)
-  .map(mapToMediaItem);
-
-const t = {
-  title: "Naama Ofir | Video editor, motion designer & 3D character animator",
- description: "Video editor, motion designer and 3D character animator. Discover commercial projects, branded content, animation and photography by Naama Ofir."
-};
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
-
-const { lang } = Astro.params;
-const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
-
-return Astro.redirect('/en/');
+return new Response(null, {
+  status: 302,
+  headers: {
+    Location: `/${lang}/`,
+    'Cache-Control': 'no-store',
+    Vary: 'Cookie, Accept-Language',
+  },
+});
 ---
-
-<BaseLayout lang={currentLang} pageTitle={t.title} description={t.description}>
-<ProductGrid client:only="react" lang={currentLang} />
-
-</BaseLayout>

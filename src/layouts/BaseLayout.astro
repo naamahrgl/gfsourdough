@@ -3,17 +3,20 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
 import CartDrawer from '../components/CartDrawer.tsx';
-import { isRtl, type Lang } from '../i18n/config';
+import { isRtl, defaultLang, type Lang } from '../i18n/config';
+import { isLang } from '../i18n/detect';
 
 interface Props {
-  lang: Lang;
+  lang?: Lang;
   pageTitle: string;
-description: string
+  description: string;
+  noindex?: boolean;
 }
 
-const {lang, pageTitle, description} = Astro.props;
+const { pageTitle, description, noindex = false } = Astro.props;
+// A missing or invalid lang can never produce "/undefined/..." links again.
+const lang: Lang = isLang(Astro.props.lang) ? Astro.props.lang : defaultLang;
 const dir = isRtl(lang) ? 'rtl' : 'ltr';
-
 ---
 
 <html lang={lang} dir={dir}>
@@ -37,6 +40,7 @@ const dir = isRtl(lang) ? 'rtl' : 'ltr';
 <link rel="canonical" href={Astro.url.href} />
   <link rel="sitemap" href="/sitemap-index.xml" />
 
+  {noindex && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
     <meta name="description" content={description } />
 <meta property="og:title" content={pageTitle} />

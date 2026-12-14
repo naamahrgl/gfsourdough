@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import './auth.css';
+import { languages, defaultLang } from '../../i18n/config';
 
 interface UserMenuProps {
   loginHref?: string;
@@ -61,10 +62,12 @@ export function UserMenu({
     );
   }
 
-  async function handleSignOut() {
-    await signOut();
-    window.location.href = '/';
-  }
+async function handleSignOut() {
+  await signOut();
+  const seg = window.location.pathname.split('/')[1];
+  const lang = Object.hasOwn(languages, seg) ? seg : defaultLang;
+  window.location.href = `/${lang}/`;
+}
 
   const displayName = profile?.full_name || user?.email || '';
 

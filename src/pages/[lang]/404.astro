@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Title, Button, Box } from '../../components/ui';
+import { languages, type Lang } from '../../i18n/config';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+
+const content = {
+  en: {
+    title: 'Page Not Found 😕',
+    message: "It looks like you've reached a page that doesn't exist.",
+    button: 'Back to Home',
+  },
+  he: {
+    title: 'העמוד לא נמצא 😕',
+    message: 'נראה שהגעתם לעמוד שלא קיים.',
+    button: 'חזרה לדף הבית',
+  },
+}[lang];
+---
+
+<BaseLayout lang={lang} pageTitle={`404 | ${content.title}`} description={content.message} noindex>
+  <section class="min-h-[70vh] flex flex-col justify-center items-center text-center px-4">
+    <Box className="p-8 max-w-lg mx-auto flex flex-col items-center gap-6 border border-[var(--light)] rounded-lg shadow-md">
+      <Title text={content.title} size="lg" />
+      <p class="text-[1.1rem] text-[var(--light)] leading-relaxed">{content.message}</p>
+      <Button text={content.button} href={`/${lang}/`} variant="primary" />
+    </Box>
+  </section>
+</BaseLayout>
