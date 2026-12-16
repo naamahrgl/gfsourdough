@@ -1,16 +1,24 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import AuthPage from '../../components/auth/AuthPage.tsx';
-import { languages, type Lang } from '../../i18n/config';
- 
+import AuthShell from "../../components/AuthShell.astro";
+import AuthScreen from "../../components/auth/AuthScreen.tsx";
+import { languages, type Lang } from "../../i18n/config";
+import { useTranslations } from "../../i18n/utils";
+import "../../styles/auth-pages.css";
+
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
 }
- 
+
 const lang = Astro.params.lang;
-const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const currentLang: Lang = (lang && lang in languages ? lang : "en") as Lang;
+const t = useTranslations(currentLang);
+const google = import.meta.env.PUBLIC_GOOGLE_AUTH === "true";
+const magic = import.meta.env.PUBLIC_MAGIC_LINK === "true";
 ---
- 
-<BaseLayout lang={currentLang} pageTitle="Log in" description="Log in to your account">
-  <AuthPage client:only="react" lang={currentLang} redirectTo={`/${currentLang}/account`} />
+
+<BaseLayout lang={currentLang} pageTitle={t('auth.pageLogin')} description={t('auth.pageLogin')} noindex>
+  <AuthShell lang={currentLang} panel="login">
+    <AuthScreen client:only="react" lang={currentLang} view="login" google={google} magic={magic} />
+  </AuthShell>
 </BaseLayout>

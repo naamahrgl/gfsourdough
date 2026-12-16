@@ -11,66 +11,73 @@ interface Props {
   pageTitle: string;
   description: string;
   noindex?: boolean;
+  bare?: boolean; // no header/footer/cart (used by login pages)
 }
 
-const { pageTitle, description, noindex = false } = Astro.props;
+const { pageTitle, description, noindex = false, bare = false } = Astro.props;
 // A missing or invalid lang can never produce "/undefined/..." links again.
 const lang: Lang = isLang(Astro.props.lang) ? Astro.props.lang : defaultLang;
 const dir = isRtl(lang) ? 'rtl' : 'ltr';
+
+// Page address and share image use the site address from astro.config.mjs.
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+// TODO: replace with a real 1200x630 share image (public/brand/og.png).
+const ogImage = new URL('/brand/starter-sticker.png', Astro.site ?? Astro.url).href;
+// Google Analytics only loads when PUBLIC_GA_ID is set (e.g. G-XXXXXXX).
+const gaId = import.meta.env.PUBLIC_GA_ID;
 ---
 
 <html lang={lang} dir={dir}>
   <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0000000"></script>
-
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-
-  function gtag(){
-    window.dataLayer.push(arguments);
-  }
-
-  gtag('js', new Date());
-  gtag('config', 'G-0000000');
-</script>
+    {gaId && <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
+    {gaId && (
+      <script is:inline define:vars={{ gaId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ window.dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', gaId);
+      </script>
+    )}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="canonical" href={Astro.url.href} />
-  <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="canonical" href={Astro.url.href} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {noindex && <meta name="robots" content="noindex" />}
 
-  {noindex && <meta name="robots" content="noindex" />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap" />
+
     <title>{pageTitle}</title>
-    <meta name="description" content={description } />
-<meta property="og:title" content={pageTitle} />
-<meta property="og:description" content={description} />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://naamaofir.com/" />
-
-<meta property="og:image" content="https://naamaofir.netlify.app/ogimage.png" />
-<meta property="og:image:type" content="image/png" />
-
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://naamaofir.netlify.app/ogimage.png" />
-<meta name="twitter:title" content={pageTitle} />
-<meta name="twitter:description" content={description} />
-
-
-
-
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
   </head>
 
-<body class="relative overflow-x-hidden bg-[var(--main)] text-black font-sans">
-  <div class="min-h-screen ">
-    <Header lang={lang} />
-
-    <main class="relative flex flex-col items-center justify-between">
-      <slot />
-    </main>
-  </div>
-<CartDrawer client:only="react" lang={lang} /> 
- <Footer lang={lang}/>
-</body>
-
+  <body class="hn relative overflow-x-hidden">
+    {bare ? (
+      <main>
+        <slot />
+      </main>
+    ) : (
+      <>
+        <div class="min-h-screen">
+          <Header lang={lang} />
+          <main>
+            <slot />
+          </main>
+        </div>
+        <CartDrawer client:only="react" lang={lang} />
+        <Footer lang={lang} />
+      </>
+    )}
+  </body>
 </html>

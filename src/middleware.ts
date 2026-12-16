@@ -10,8 +10,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isCoursePage = validLang && section === 'courses' && !!courseId;
   const isAccountPage = validLang && section === 'account';
   const isProgressApi = pathname === '/api/progress';
+  const isProfileApi = pathname === '/api/profile';
 
-  if (isCoursePage || isAccountPage || isProgressApi) {
+  if (isCoursePage || isAccountPage || isProgressApi || isProfileApi) {
     const supabase = createSupabaseServer(context.request, context.cookies);
     const { data: { user } } = await supabase.auth.getUser();
     context.locals.supabase = supabase;

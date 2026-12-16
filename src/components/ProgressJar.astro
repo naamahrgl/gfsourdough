@@ -1,0 +1,41 @@
+---
+// Progress bar with the starter jar riding on it.
+interface Props {
+  done: number;
+  total: number;
+  percent: number; // 0-100
+  label: string;
+}
+const { done, total, percent, label } = Astro.props;
+const p = Math.max(0, Math.min(100, percent));
+---
+<div class="pj" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow={done} aria-label={label}>
+  <img class="pj-jar" src="/brand/starter-sticker.png" alt="" width="40" height="50" style={`inset-inline-start:clamp(0px, calc(${p}% - 20px), calc(100% - 40px))`} />
+  <div class="pj-track">
+    <div class:list={['pj-fill', { 'is-empty': p === 0, 'is-full': p === 100 }]} style={`width:${p}%`}>
+      <div class="pj-bub" aria-hidden="true">
+        <i style="inset-inline-start:20px;top:24px;width:6px;height:6px"></i>
+        <i style="inset-inline-start:52px;top:-4px;width:12px;height:12px"></i>
+        <i style="inset-inline-start:84px;top:10px;width:5px;height:5px"></i>
+        <i style="inset-inline-start:112px;top:30px;width:10px;height:10px"></i>
+        <i style="inset-inline-start:146px;top:16px;width:4px;height:4px"></i>
+        <i style="inset-inline-start:176px;top:-3px;width:9px;height:9px"></i>
+        <i style="inset-inline-start:206px;top:26px;width:6px;height:6px"></i>
+        <i style="inset-inline-start:238px;top:8px;width:13px;height:13px"></i>
+        <i style="inset-inline-start:268px;top:32px;width:5px;height:5px"></i>
+        <i style="inset-inline-start:300px;top:-5px;width:10px;height:10px"></i>
+        <i style="inset-inline-start:328px;top:20px;width:7px;height:7px"></i>
+        <i style="inset-inline-start:360px;top:6px;width:5px;height:5px"></i>
+        <i style="inset-inline-start:388px;top:28px;width:12px;height:12px"></i>
+        <i style="inset-inline-start:420px;top:14px;width:6px;height:6px"></i>
+        <i style="inset-inline-start:452px;top:-2px;width:9px;height:9px"></i>
+        <i style="inset-inline-start:482px;top:24px;width:5px;height:5px"></i>
+        <i style="inset-inline-start:514px;top:32px;width:10px;height:10px"></i>
+        <i style="inset-inline-start:546px;top:8px;width:6px;height:6px"></i>
+        <i style="inset-inline-start:578px;top:-4px;width:13px;height:13px"></i>
+        <i style="inset-inline-start:610px;top:22px;width:7px;height:7px"></i>
+        <i style="inset-inline-start:642px;top:12px;width:5px;height:5px"></i>
+      </div>
+    </div>
+  </div>
+</div>

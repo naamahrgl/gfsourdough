@@ -1,0 +1,34 @@
+---
+// Hannah mark + wordmark. Use `dark` on the cocoa footer.
+interface Props {
+  mark?: number;     // size of the round mark in px
+  name?: number;     // font size of "Hannah"
+  tag?: number;      // font size of the tagline
+  gap?: number;
+  tagline: string;
+  dark?: boolean;
+  id: string;        // unique per instance on the page (SVG clip id)
+}
+const { mark = 47, name = 31, tag = 12, gap = 11, tagline, dark = false, id } = Astro.props;
+const stroke = dark ? '#FBF6EC' : '#3A2A21';
+const nameColor = dark ? '#FBF6EC' : '#3A2A21';
+const tagColor = dark ? '#F1E2C4' : '#4F3D33';
+---
+<span style={`display:inline-flex;align-items:center;gap:${gap}px`} dir="ltr">
+  <svg width={mark} height={mark} viewBox="0 0 100 100" aria-hidden="true">
+    <defs><clipPath id={id}><circle cx="50" cy="50" r="45"></circle></clipPath></defs>
+    <g clip-path={`url(#${id})`}>
+      <rect width="100" height="100" fill="#D8E5E1"></rect>
+      <path d="M-5.1,50 q8.5,-5 17,0 t17,0 q8.5,-5 17,0 t17,0 q8.5,-5 17,0 t17,0 q8.5,-5 17,0 t17,0 q8.5,-5 17,0 t17,0 L134,100 L0,100 Z" fill="#F1E2C4"></path>
+      <circle cx="33" cy="70" r="7" fill="#E2C99A"></circle>
+      <circle cx="61" cy="80" r="5" fill="#E2C99A"></circle>
+      <circle cx="67" cy="63" r="3.5" fill="#E2C99A"></circle>
+      <circle cx="45" cy="88" r="3.5" fill="#E2C99A"></circle>
+    </g>
+    <circle cx="50" cy="50" r="45" fill="none" stroke={stroke} stroke-width="6"></circle>
+  </svg>
+  <span style="display:flex;flex-direction:column;gap:3px">
+    <span class="f-head" style={`font-size:${name}px;line-height:0.9;color:${nameColor}`}>Hannah</span>
+    <span style={`font-size:${tag}px;font-weight:600;letter-spacing:0.02em;line-height:1;color:${tagColor}`} dir="auto">{tagline}</span>
+  </span>
+</span>

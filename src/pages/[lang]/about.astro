@@ -1,98 +1,119 @@
 ---
-// src/pages/[lang]/about.astro
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { Box, Title, Button, Image } from '../../components/ui';
+import WaveDivider from '../../components/WaveDivider.astro';
+import { languages, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+import { products } from '../../lib/products';
+import { site } from '../../lib/site';
+import '../../styles/pages.css';
 
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
 
+const lang = Astro.params.lang;
+const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const t = useTranslations(currentLang);
+const base = `/${currentLang}`;
 
-const content = {
+// Price comes from products.ts (the course kit), so it is never typed twice.
+const course = products.find((p) => p.isCourse);
+const price = course ? `$${course.price}` : '';
+const withPrice = (s: string) => s.replace('{price}', price);
 
-    title: "About me",
-    pagename: 'Naama Ofir | About' ,
-    description:'Naama Ofir is a video editor, motion designer and 3D character animator specializing in commercial storytelling, branded content and creative visual production.',
-    paragraphs: [
-"Hi, I'm Naama.",
-"I'm a video editor, motion designer, and 3D character animator,",
-"Proficient in After Effects, Premiere Pro, and the Adobe Suite, as well as Maya and Blender.",
-"When I’m not animating, you’ll likely find me behind a camera pursuing my passion for photography.",],
-educationtitle:
-"Education",
-edipa: [
-"BA / Animation - Bezalel Academy of Art & Design",
-"Jerusalem, Israel"
-    ],
-contact: "Contact"
-};
-
-
+const beliefs = [
+  { title: t('about.b1Title'), text: t('about.b1Text') },
+  { title: t('about.b2Title'), text: t('about.b2Text') },
+  { title: t('about.b3Title'), text: t('about.b3Text') },
+];
 ---
 
-<BaseLayout pageTitle={content.pagename} description={content.description}>
-  <section class=" px-4">
-<div class="container mx-auto flex flex-col lg:flex-row items-start gap-4">
-
-          
-<div class="w-full lg:w-1/2">
-          <Title text={content.title} size="lg" className="mb-6" />
-
-        {content.paragraphs.map((p, idx) => (
-          <p class="mb-1 text-[var(--light)] leading-relaxed">{p}</p>
-        ))}
-        <p>''</p>
-<div>
-
-                  <Title text={content.educationtitle} size="lg" className="mb-6" />
-
-        {content.edipa.map((p, idx) => (
-          <p class="mb-1 text-[var(--light)] leading-relaxed">{p}</p>
-        ))}
+<BaseLayout lang={currentLang} pageTitle={t('about.pageTitle')} description={t('about.pageDesc')}>
+  <section class="ab-hero">
+    <div class="wrap">
+      <div class="ab-intro">
+        <div class="eyebrow">{t('about.eyebrow')}</div>
+        <h1 class="f-head">{t('about.title')}</h1>
+        <p class="ab-lead">{t('about.intro')}</p>
+        <div class="ab-btns">
+          <a href={`${base}/courses/`} class="btn btn-primary btn-lg">{withPrice(t('about.bake'))}</a>
+          <a href={`${base}/free-lesson/`} class="btn btn-secondary btn-lg">{t('about.watchFree')}</a>
         </div>
-          <div class="container mx-auto">
-        <p>''</p>
-
-    <Title text={content.contact} size="lg" className="mb-4" />
-
-    <div class="flex items-center justify-between mt-4">
-
-      <!-- שמאל -->
-      <a 
-        href="mailto:nofir6993@gmail.com" 
-        class="text-sm text-black hover:underline hover:text-brand-dark"
-      >
-        nofir6993@gmail.com
-      </a>
-
-      <!-- ימין -->
-      <div class="flex gap-4">
-                            <a href="https://wa.me/0544422615"><img src='/Digital_Glyph_Black.svg' alt="Whatsapp" class="w-6 h-6" /></a>
-        <a href="http://www.linkedin.com/in/naama-ofir-546750180">
-          <img src="/InBug-Black.png" alt="LinkedIn" class="w-6 h-6" />
-        </a>
-
-        <a href="mailto:nofir6993@gmail.com">
-          <img src="/email.svg" alt="email" class="w-6 h-6" />
-        </a>
       </div>
-
+      <!-- TODO: replace with Hannah's portrait -->
+      <div class="ab-ph ab-portrait" role="img" aria-label={t('about.portrait')}>{t('about.portrait')}</div>
     </div>
+  </section>
+  <WaveDivider fill="#D8E5E1" flip />
 
-  </div>
-        </div>
-        
-<div class="w-full lg:w-1/2 flex justify-center">
-  <Image
-    src="/about.jpg"
-    alt=""
-    className="w-full max-w-xs h-auto rounded-lg shadow-lg"
-  />
-</div>
-        
-
-
+  <section class="ab-story">
+    <div class="wrap">
+      <div class="ab-story-head">
+        <div class="eyebrow">{t('about.storyEyebrow')}</div>
+        <h2 class="f-head ab-h2">{t('about.storyTitle')}</h2>
+      </div>
+      <div class="prose">
+        <p>{t('about.p1')}</p>
+        <p>{t('about.p2')}</p>
+        <blockquote class="ab-quote">{t('about.quote')}</blockquote>
+        <p>{t('about.p3')}</p>
+      </div>
     </div>
-
-
-</div>
   </section>
 
+  <WaveDivider fill="#F1E2C4" />
+  <section class="ab-side">
+    <div class="wrap">
+      <img src="/brand/starter-sticker.png" alt={t('about.sideAlt')} width="230" height="287" loading="lazy" />
+      <div class="ab-side-text">
+        <div class="eyebrow">{t('about.sideEyebrow')}</div>
+        <h2 class="f-head ab-h2">{t('about.sideTitle')}</h2>
+        <p>{t('about.sideText')}</p>
+        <p class="ab-small">{t('about.sideNote')}</p>
+      </div>
+    </div>
+  </section>
+  <WaveDivider fill="#F1E2C4" flip />
+
+  <section class="ab-believe">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">{t('about.believeEyebrow')}</div>
+        <h2 class="f-head ab-h2" style="margin-top:10px">{t('about.believeTitle')}</h2>
+      </div>
+      <div class="ab-cards">
+        {beliefs.map((b) => (
+          <div class="card">
+            <img src="/brand/hannah-mark.svg" alt="" width="52" height="52" />
+            <h3 class="f-head">{b.title}</h3>
+            <p>{b.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TODO: replace the three photo slots with real photos -->
+  <section class="ab-photos">
+    <div class="wrap">
+      <div class="ab-ph" style="background:var(--glass)" role="img" aria-label={t('about.photo1')}>{t('about.photo1')}</div>
+      <div class="ab-ph" style="background:var(--dough)" role="img" aria-label={t('about.photo2')}>{t('about.photo2')}</div>
+      <div class="ab-ph" style="background:var(--glass)" role="img" aria-label={t('about.photo3')}>{t('about.photo3')}</div>
+    </div>
+  </section>
+
+  <section class="ab-cta">
+    <div class="wrap">
+      <div class="ab-cta-card">
+        <div>
+          <h2 class="f-head">{t('about.ctaTitle')}</h2>
+          <p>{t('about.ctaText')}</p>
+        </div>
+        <div class="ab-cta-btns">
+          <a href={`${base}/courses/`} class="btn btn-primary btn-lg">{withPrice(t('about.ctaStart'))}</a>
+          <a href={`mailto:${site.contactEmail}`} class="btn btn-secondary btn-lg">{t('about.ctaAsk')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

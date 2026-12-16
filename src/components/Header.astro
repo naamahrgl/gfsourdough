@@ -1,11 +1,10 @@
 ---
-import Hamburger from './Hamburger.astro';
-import Navigation from './Navigation.astro';
-import { header, logo, cartButton, iconButton } from '../styles/styles';
-import CartIndicator from './CartIndicator.tsx'
-import { Icon } from 'astro-icon/components';
-import HeaderAuthWidget from '../components/auth/HeaderAuthWidget.tsx';
-import type { Lang } from '../i18n/config';
+import Logo from './Logo.astro';
+import LanguageLink from './LanguageLink.astro';
+import WaveDivider from './WaveDivider.astro';
+import CartIndicator from './CartIndicator.tsx';
+import HeaderAuthWidget from './auth/HeaderAuthWidget.tsx';
+import { isRtl, type Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -14,36 +13,207 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const base = `/${lang}`;
+const path = Astro.url.pathname;
+const arrow = isRtl(lang) ? '←' : '→';
+
+const links = [
+  { href: `${base}/`, label: t('nav.home'), exact: true },
+  { href: `${base}/courses/`, label: t('nav.courses') },
+  { href: `${base}/recipes/`, label: t('nav.recipes') },
+  { href: `${base}/blog/`, label: t('nav.blog') },
+  { href: `${base}/about/`, label: t('nav.about') },
+];
+const isActive = (l: { href: string; exact?: boolean }) =>
+  l.exact ? path === base || path === `${base}/` : path.startsWith(l.href.replace(/\/$/, ''));
+
+const freeLessonHref = `${base}/free-lesson/`;
+
+const cartIcon = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>`;
 ---
-<header class={header} dir="rtl" >
-  <div class="flex w-full items-center justify-between lg:justify-start lg:flex-col">
-      
-    <div class={logo}>
-<HeaderAuthWidget
-  client:only="react"
-  loginHref={`/${lang}/login`}
-  accountHref={`/${lang}/account`}
-  accountLabel={t('nav.account')}
-  signOutLabel={t('nav.signOut')}
-  buttonClassName={cartButton}
-  iconClassName={iconButton}
-/>
-<a href={`/${lang}/`}>
-          <img src="/Logo.jpg" alt="Logo" class="w-64 " />
-      </a>
-      <button class={cartButton} aria-label="View shopping cart" id="cart-trigger">
-        <Icon name="fa6-solid:basket-shopping" class={iconButton} />
+
+<!-- Announcement bar follows the page direction -->
+<div class="hd-announce">
+  <a href={freeLessonHref}>{t('header.freeLesson')} <span aria-hidden="true">{arrow}</span></a>
+</div>
+
+<!-- The header itself is ALWAYS laid out left-to-right (logo left, menu middle, button right), even in Hebrew -->
+<header class="hd-header" dir="ltr">
+  <!-- Desktop -->
+  <div class="wrap hd-desktop">
+    <a href={`${base}/`} aria-label={t('header.home')} class="hd-logo">
+      <Logo id="logo-hd" mark={47} name={31} tag={12} gap={11} tagline={t('brand.tagline')} />
+    </a>
+
+    <nav class="hd-nav" aria-label={t('header.main')} dir={isRtl(lang) ? 'rtl' : 'ltr'}>
+      {links.map((l) => (
+        <a href={l.href} aria-current={isActive(l) ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+
+    <div class="hd-actions">
+      <LanguageLink lang={lang} class="hd-lang" />
+      <HeaderAuthWidget
+        client:only="react"
+        loginHref={`${base}/login`}
+        accountHref={`${base}/account`}
+        accountLabel={t('nav.account')}
+        signOutLabel={t('nav.signOut')}
+        buttonClassName="hd-icon"
+      />
+      <button type="button" class="hd-icon js-cart-trigger">
+        <Fragment set:html={cartIcon} />
+        <span class="sr-only">{t('header.cart')}</span>
         <CartIndicator client:only="react" />
       </button>
-
+      <a href={`${base}/courses/`} class="btn btn-primary hd-cta">{t('header.cta')}</a>
     </div>
-    <Hamburger />
+  </div>
 
-    <Navigation lang={lang}/>
+  <!-- Mobile -->
+  <div class="hd-mobile">
+    <button type="button" class="hd-mbtn" id="menu-open" aria-label={t('header.openMenu')} aria-expanded="false" aria-controls="mobile-menu">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href={`${base}/`} aria-label={t('header.home')} class="hd-logo">
+      <Logo id="logo-hm" mark={37} name={24} tag={11} gap={9} tagline={t('brand.tagline')} />
+    </a>
+    <button type="button" class="hd-mbtn js-cart-trigger">
+      <Fragment set:html={cartIcon} />
+      <span class="sr-only">{t('header.cart')}</span>
+      <CartIndicator client:only="react" />
+    </button>
   </div>
 </header>
 
+<!-- Mobile menu (full screen) -->
+<div id="mobile-menu" class="mm" hidden role="dialog" aria-modal="true" aria-label={t('header.main')}>
+  <div class="mm-top" dir="ltr">
+    <button type="button" class="hd-mbtn" id="menu-close" aria-label={t('header.closeMenu')}>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <Logo id="logo-mm" mark={37} name={24} tag={11} gap={9} tagline={t('brand.tagline')} />
+    <span style="width:48px"></span>
+  </div>
+
+  <nav class="mm-nav" aria-label={t('header.main')}>
+    {links.map((l) => (
+      <a href={l.href}>
+        <span class="f-head">{l.label}</span>
+        <svg class="mm-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    ))}
+  </nav>
+
+  <div class="mm-actions">
+    <a href={`${base}/courses/`} class="btn btn-primary btn-lg btn-block">{t('header.cta')}</a>
+    <div class="mm-row">
+      <a href={`${base}/account`} class="btn btn-secondary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg>
+        {t('nav.account')}
+      </a>
+      <LanguageLink lang={lang} class="btn btn-secondary" />
+    </div>
+  </div>
+
+  <div class="mm-bottom">
+    <img src="/brand/starter-peek.png" alt="" width="120" height="144" class="mm-starter" />
+    <WaveDivider fill="#F1E2C4" class="mm-wave" />
+    <div class="mm-strip"></div>
+    <p class="mm-free">{t('drawer.free')}<br /><a href={freeLessonHref}>{t('drawer.watch')}</a></p>
+  </div>
+</div>
+
+<style is:global>
+  .hd-announce{background:var(--cocoa);color:var(--paper);text-align:center;font-size:13px;font-weight:500;padding:9px 16px}
+  .hd-announce a,.hd-announce a:hover{color:var(--paper);text-decoration:none}
+  .hd-announce a:hover{text-decoration:underline}
+  @media(min-width:1100px){.hd-announce{font-size:14px}}
+
+  .hd-header{background:var(--paper);border-bottom:1.5px solid var(--line);position:relative;z-index:40}
+  .hd-logo{text-decoration:none;display:inline-flex}
+  .hd-desktop{display:none;height:84px;align-items:center;justify-content:space-between;gap:24px}
+  .hd-mobile{height:64px;padding:0 8px;display:flex;align-items:center;justify-content:space-between}
+  @media(min-width:1100px){.hd-desktop{display:flex}.hd-mobile{display:none}}
+
+  .hd-nav{display:flex;gap:24px}
+  @media(min-width:1280px){.hd-nav{gap:32px}}
+  .hd-nav a{text-decoration:none;font-size:16px;font-weight:500;padding-bottom:4px;white-space:nowrap}
+  .hd-nav a[aria-current=page]{box-shadow:inset 0 -2.5px 0 var(--cocoa)}
+
+  .hd-actions{display:flex;align-items:center;gap:8px}
+  .hd-cta{margin-inline-start:8px}
+  .hd-lang{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;font-size:14px;font-weight:600;text-decoration:none}
+  .hd-icon,.hd-mbtn{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:0;padding:0;cursor:pointer;color:var(--cocoa);text-decoration:none}
+  .hd-mbtn{width:48px;height:48px}
+  .hd-icon:focus-visible,.hd-mbtn:focus-visible,.hd-lang:focus-visible{outline:3px solid var(--blush);outline-offset:2px;border-radius:12px}
+  .hd-icon svg{width:22px;height:22px}
+  .hd-badge{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--blush);color:var(--cocoa);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .hd-mbtn .hd-badge{top:6px;right:4px}
+
+  /* Mobile menu */
+  .mm{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;overflow-y:auto}
+  .mm[hidden]{display:none}
+  .mm-top{height:64px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .mm-nav{padding:8px 24px;display:flex;flex-direction:column}
+  .mm-nav a{text-decoration:none;display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1.5px solid var(--line)}
+  .mm-nav .f-head{font-size:28px}
+  [dir=rtl] .mm-chev{transform:rotate(180deg)}
+  .mm-actions{padding:20px 24px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
+  .mm-row{display:flex;gap:12px}
+  .mm-row .btn{flex:1}
+  .mm-row a.btn-secondary svg{flex-shrink:0}
+  .mm-bottom{position:relative;flex:1;min-height:230px;margin-top:auto}
+  .mm-strip{position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--dough)}
+  .mm-wave{position:absolute;left:0;right:0;bottom:150px}
+  .mm-starter{position:absolute;inset-inline-end:30px;bottom:136px;width:120px;height:144px;z-index:1}
+  .mm-free{position:absolute;inset-inline-start:24px;bottom:56px;font-size:15px;font-weight:600;max-width:180px;z-index:2}
+  body.mm-lock{overflow:hidden}
+</style>
+
 <script>
   import { toggleCart } from '../stores/cartStore';
-  document.getElementById('cart-trigger')?.addEventListener('click', () => toggleCart());
+
+  // Cart buttons (desktop + mobile)
+  document.querySelectorAll('.js-cart-trigger').forEach((b) =>
+    b.addEventListener('click', () => toggleCart())
+  );
+
+  // Mobile menu
+  const menu = document.getElementById('mobile-menu');
+  const openBtn = document.getElementById('menu-open');
+  const closeBtn = document.getElementById('menu-close');
+
+  function openMenu() {
+    if (!menu) return;
+    menu.hidden = false;
+    document.body.classList.add('mm-lock');
+    openBtn?.setAttribute('aria-expanded', 'true');
+    closeBtn?.focus();
+  }
+  function closeMenu() {
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    document.body.classList.remove('mm-lock');
+    openBtn?.setAttribute('aria-expanded', 'false');
+    openBtn?.focus();
+  }
+
+  openBtn?.addEventListener('click', openMenu);
+  closeBtn?.addEventListener('click', closeMenu);
+
+  document.addEventListener('keydown', (e) => {
+    if (!menu || menu.hidden) return;
+    if (e.key === 'Escape') return closeMenu();
+    if (e.key !== 'Tab') return;
+    // keep Tab inside the menu
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('a[href], button'));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // Close if the window grows to desktop size
+  window.matchMedia('(min-width: 1100px)').addEventListener('change', (m) => { if (m.matches) closeMenu(); });
 </script>

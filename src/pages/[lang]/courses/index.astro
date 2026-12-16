@@ -14,18 +14,23 @@ const t = useTranslations(currentLang);
 ---
 
 <BaseLayout lang={currentLang} pageTitle={t('courses.title')} description={t('courses.title')}>
-  <h1 class="text-2xl font-semibold pt-10 text-black">{t('courses.title')}</h1>
-  <p id="not-owned" class="hidden mt-4 px-4 py-2 rounded-full bg-gray-100 text-sm text-gray-700">
-    {t('courses.notOwned')}
-  </p>
-  <p id="login-needed" class="hidden mt-4 px-4 py-2 rounded-full bg-gray-100 text-sm text-gray-700">
-  <a href={`/${currentLang}/login`} class="underline">{t('courses.loginRequired')}</a>
-</p>
+  <div class="wrap" style="padding-top:48px">
+    <h1 class="f-head" style="font-size:clamp(34px,5vw,48px)">{t('courses.title')}</h1>
+    <p id="not-owned" class="pill pill-glass" hidden style="margin-top:16px">{t('courses.notOwned')}</p>
+    <p id="login-needed" class="pill pill-glass" hidden style="margin-top:16px">
+      <a href={`/${currentLang}/login`} style="text-decoration:underline">{t('courses.loginRequired')}</a>
+    </p>
+  </div>
   <ProductGrid client:only="react" lang={currentLang} onlyCourses />
 </BaseLayout>
 
+<style is:global>
+  .pill[hidden]{display:none}
+</style>
+
 <script>
   const q = new URLSearchParams(window.location.search);
-  if (q.has('notowned')) document.getElementById('not-owned')?.classList.remove('hidden');
-  if (q.has('login')) document.getElementById('login-needed')?.classList.remove('hidden');
+  const show = (id: string) => { const el = document.getElementById(id); if (el) el.hidden = false; };
+  if (q.has('notowned')) show('not-owned');
+  if (q.has('login')) show('login-needed');
 </script>

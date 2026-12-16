@@ -1,0 +1,34 @@
+---
+// One language switcher for header and footer. Shows the OTHER language's name.
+import { languages, defaultLang, type Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  class?: string;
+  icon?: boolean;
+}
+const { lang, class: cls = '', icon = true } = Astro.props;
+const t = useTranslations(lang);
+const other = (Object.keys(languages) as Lang[]).find((l) => l !== lang) ?? defaultLang;
+
+// Same page in the other language: swap the first part of the path.
+const segs = Astro.url.pathname.split('/').filter(Boolean);
+if (segs.length) segs[0] = other; else segs.push(other);
+const href = '/' + segs.join('/') + '/' + Astro.url.search;
+---
+<a href={href} class={cls} lang={other} hreflang={other} data-lang-link={other} aria-label={`${t('nav.language')}: ${languages[other]}`}>
+  {icon && (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+  )}
+  <span>{languages[other]}</span>
+</a>
+
+<script>
+  import { saveLang } from '../i18n/langCookie';
+  // Remember the choice only when the visitor uses the switcher.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lang-link]');
+    if (a?.dataset.langLink) saveLang(a.dataset.langLink);
+  });
+</script>

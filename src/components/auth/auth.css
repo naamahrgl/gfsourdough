@@ -128,7 +128,7 @@
   color: var(--auth-muted, #6b7280);
 }
 
-/* Header profile menu */
+/* Header profile menu (Hannah style) */
 .user-menu-wrapper {
   position: relative;
   display: inline-flex;
@@ -137,37 +137,46 @@
 .user-menu-dropdown {
   position: absolute;
   top: calc(100% + 0.5rem);
-  right: 0;
-  min-width: 180px;
-  padding: 0.75rem;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #d9d9d9);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  inset-inline-end: 0;
+  min-width: 200px;
+  padding: 12px;
+  background: var(--card, #FFFDF8);
+  border: 1.5px solid var(--line, #E6D9C2);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(58, 42, 33, 0.12);
   z-index: 50;
+  text-align: start;
 }
 
 .user-menu-name {
-  margin: 0 0 0.5rem;
-  font-size: 0.85rem;
+  margin: 0 0 8px;
+  padding: 4px 12px 8px;
+  border-bottom: 1.5px solid var(--line, #E6D9C2);
+  font-size: 14px;
   font-weight: 600;
-  color: var(--color-text, #1a1a1a);
+  color: var(--cocoa, #3A2A21);
   word-break: break-word;
 }
 
 .user-menu-signout {
+  display: block;
   width: 100%;
-  padding: 0.4rem 0.6rem;
+  min-height: 44px;
+  padding: 0 12px;
   border: none;
-  border-radius: 6px;
+  border-radius: 12px;
   background: transparent;
-  color: var(--color-error, #c0392b);
-  font-size: 0.85rem;
-  text-align: left;
+  color: var(--cocoa, #3A2A21);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
   cursor: pointer;
+  display: flex;
+  align-items: center;
 }
 
 .user-menu-signout:hover {
-  background: color-mix(in srgb, var(--color-error, #c0392b) 8%, transparent);
+  background: var(--dough, #F1E2C4);
 }
-a.user-menu-signout { display: block; text-decoration: none; }

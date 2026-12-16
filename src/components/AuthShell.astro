@@ -1,0 +1,46 @@
+---
+// Frame for the login pages: the form (slot) and the glass side panel. The site header and footer stay.
+import { useTranslations } from '../i18n/utils';
+import { getCopy } from './auth/authCopy';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+  panel?: 'login' | 'signup';
+}
+const { lang, panel = 'login' } = Astro.props;
+const t = useTranslations(lang);
+const c = getCopy(lang);
+const title = panel === 'signup' ? c.panel.signupTitle : c.panel.loginTitle;
+---
+<div class="ap">
+  <div class="ap-left">
+    <div class="ap-center">
+      <slot />
+    </div>
+
+  </div>
+
+  <aside class="ap-panel" aria-hidden="true">
+    <div class="ap-pcopy">
+      <h2 class="f-head">{title[0]}<br />{title[1]}</h2>
+      <ul>
+        {c.panel.bullets.map((b) => (
+          <li>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            {b}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="ap-dough">
+      <i style="inset-inline-start:10%;top:130px;width:20px;height:20px"></i>
+      <i style="inset-inline-start:25%;top:210px;width:12px;height:12px"></i>
+      <i style="inset-inline-start:48%;top:240px;width:10px;height:10px"></i>
+      <i style="inset-inline-end:12%;top:90px;width:16px;height:16px"></i>
+      <i style="inset-inline-end:6%;top:175px;width:22px;height:22px"></i>
+      <i style="inset-inline-end:30%;top:150px;width:9px;height:9px"></i>
+    </div>
+    <img src="/brand/starter-sticker.png" alt="" class="ap-star" width="220" height="274" />
+  </aside>
+</div>

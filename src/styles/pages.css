@@ -1,0 +1,69 @@
+/* About page + 404 */
+.ab-hero{background:var(--glass);padding:32px 0 8px}
+@media(min-width:1000px){.ab-hero{padding:72px 0 40px}}
+.ab-hero .wrap{display:flex;flex-direction:column;gap:32px}
+@media(min-width:1000px){.ab-hero .wrap{flex-direction:row;gap:72px;align-items:center}}
+.ab-intro{flex:1;display:flex;flex-direction:column;gap:18px}
+.ab-intro h1{font-size:clamp(40px,7vw,64px);line-height:1.02}
+.ab-lead{font-size:19px;line-height:1.55;color:var(--ink-2)}
+@media(min-width:1000px){.ab-lead{font-size:21px}}
+.ab-btns{display:flex;flex-direction:column;gap:12px}
+@media(min-width:1000px){.ab-btns{flex-direction:row}}
+.ab-ph{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;font-weight:500;padding:8px}
+.ab-portrait{width:100%;aspect-ratio:4/5;border-radius:32px;background:var(--dough);max-height:520px}
+@media(min-width:1000px){.ab-portrait{width:460px;flex-shrink:0;max-height:none}}
+
+.ab-story{padding:48px 0}
+@media(min-width:1000px){.ab-story{padding:80px 0}}
+.ab-story .wrap{display:flex;flex-direction:column;gap:20px}
+@media(min-width:1000px){.ab-story .wrap{flex-direction:row;gap:80px}}
+.ab-story-head{display:flex;flex-direction:column;gap:10px}
+@media(min-width:1000px){.ab-story-head{width:360px;flex-shrink:0}}
+.ab-h2{font-size:clamp(30px,4.4vw,42px)}
+.ab-story .prose{display:flex;flex-direction:column;gap:18px;max-width:680px;flex:1}
+.ab-quote{margin:8px 0;padding:20px 24px;background:var(--dough);border-radius:24px;font-family:'Fredoka','Rubik',sans-serif;font-weight:500;font-size:22px;line-height:1.35;color:var(--cocoa)}
+@media(min-width:1000px){.ab-quote{padding:24px 28px;font-size:24px}}
+
+.ab-side{background:var(--dough);padding:32px 0}
+@media(min-width:1000px){.ab-side{padding:72px 0}}
+.ab-side .wrap{display:flex;flex-direction:column;align-items:center;gap:24px}
+@media(min-width:1000px){.ab-side .wrap{flex-direction:row;gap:64px}}
+.ab-side img{width:170px;height:auto;flex-shrink:0}
+@media(min-width:1000px){.ab-side img{width:230px;margin-inline:25px}}
+.ab-side-text{display:flex;flex-direction:column;gap:14px;max-width:620px}
+.ab-side-text p{font-size:17px;line-height:1.6;color:var(--ink-2)}
+.ab-side-text .ab-small{font-size:16px}
+
+.ab-believe{padding:48px 0 32px}
+@media(min-width:1000px){.ab-believe{padding:80px 0 56px}}
+.ab-believe .wrap{display:flex;flex-direction:column;gap:24px}
+.ab-cards{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:800px){.ab-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+.ab-cards .card{padding:28px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:1000px){.ab-cards .card{padding:32px}}
+.ab-cards h3{font-size:23px}
+.ab-cards p{font-size:16px;color:var(--ink-2)}
+
+.ab-photos{padding:0 0 48px}
+@media(min-width:1000px){.ab-photos{padding:0 0 88px}}
+.ab-photos .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(min-width:1000px){.ab-photos .wrap{gap:20px}}
+.ab-photos .ab-ph{aspect-ratio:4/5;border-radius:18px;font-size:12px}
+@media(min-width:1000px){.ab-photos .ab-ph{border-radius:24px;font-size:14px}}
+
+.ab-cta{padding:0 0 32px}
+@media(min-width:1000px){.ab-cta{padding:0 0 56px}}
+.ab-cta-card{background:var(--glass);border-radius:28px;padding:28px 22px;display:flex;flex-direction:column;gap:22px}
+@media(min-width:1000px){.ab-cta-card{border-radius:32px;padding:56px;flex-direction:row;align-items:center;justify-content:space-between;gap:24px}}
+.ab-cta-card h2{font-size:clamp(28px,4vw,40px)}
+.ab-cta-card p{font-size:17px;color:var(--ink-2);margin-top:10px}
+.ab-cta-btns{display:flex;flex-direction:column;gap:12px}
+@media(min-width:1000px){.ab-cta-btns{flex-direction:row;flex-shrink:0}}
+
+/* 404 */
+.nf{min-height:min(640px,70vh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-block:56px 24px}
+.nf-art{width:200px;height:200px;border-radius:50%;background:var(--glass);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.nf-art img{width:110px;height:auto}
+.nf h1{font-size:clamp(34px,6vw,52px)}
+.nf p{font-size:18px;color:var(--ink-2);max-width:480px}
+.nf-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}

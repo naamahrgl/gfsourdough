@@ -2,19 +2,18 @@
 export const prerender = false;
 
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProgressJar from '../../../components/ProgressJar.astro';
 import { languages, isRtl, type Lang } from '../../../i18n/config';
 import { useTranslations } from '../../../i18n/utils';
 import { getCourse, lessons, muxEmbedUrl } from '../../../lib/courses';
-import {
-  courseWrap, courseBack, courseHead, courseTitle, completedBadge, courseLayout, courseMain,
-  videoFrame, lessonHeading, nextBtn, coursePanel, panelHead, panelTitle, panelCount,
-  lessonRow, lessonLink, lessonText, lessonTextActive, dotDone, dotCurrent, dotTodo,
-  railDone, railTodo,
-} from '../../../styles/styles';
+import { site } from '../../../lib/site';
+import '../../../styles/course.css';
 
 const { lang, courseId } = Astro.params;
 const siteLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
 const t = useTranslations(siteLang);
+const fmt = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
 const course = getCourse(courseId);
 const user = Astro.locals.user;
@@ -31,109 +30,228 @@ const { data: row } = await Astro.locals.supabase
 if (!row) return Astro.redirect(`/${siteLang}/courses?notowned=1`);
 
 const ids = course.lessons;
+const total = ids.length;
 const courseLang = course.lang;
 const courseDir = isRtl(courseLang) ? 'rtl' : 'ltr';
 const base = `/${siteLang}/courses/${courseId}`;
 
 // Saved position. Unknown or empty = first lesson.
 const currentIndex = Math.max(0, ids.indexOf(row.lesson_id ?? ''));
-const finished = !!row.completed_at && currentIndex === ids.length - 1;
+const finished = !!row.completed_at && currentIndex === total - 1;
 
 // Lesson on screen: ?lesson=... if valid, otherwise the saved one.
 const requested = Astro.url.searchParams.get('lesson') ?? '';
 const viewedIndex = ids.includes(requested) ? ids.indexOf(requested) : currentIndex;
 const viewedId = ids[viewedIndex];
 const viewed = lessons[viewedId];
-const isLast = viewedIndex === ids.length - 1;
+const isLast = viewedIndex === total - 1;
 const courseName = course.title[courseLang];
+const viewedTitle = viewed.title[courseLang];
+
+// Progress = position (lessons before the saved one). 100% once finished.
+const done = finished ? total : currentIndex;
+const percent = finished ? 100 : Math.round((currentIndex / total) * 100);
+const remaining = total - done;
+
+// The Next button only works on the saved lesson (so progress can never go backwards).
+const canAdvance = !finished && viewedIndex === currentIndex;
+const nextLabel = isLast ? t('course.finish') : t('course.markNext');
+
+// "Up next" marker in the list
+const nextUp = finished ? -1 : currentIndex === viewedIndex ? currentIndex + 1 : currentIndex;
+
+const mailto = `mailto:${site.contactEmail}?subject=${encodeURIComponent(fmt(t('course.questionSubject'), { lesson: viewedTitle }))}`;
+const arrowSvg = `<svg class="rtl-flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const checkSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 ---
 
 <BaseLayout lang={siteLang} pageTitle={courseName} description={courseName}>
-  <section class={courseWrap}>
-    <a href={`/${siteLang}/account`} class={courseBack}>
-      <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
-      {t('course.back')}
-    </a>
-
-    <div class={courseHead}>
-      <h1 class={courseTitle} lang={courseLang} dir={courseDir}>{courseName}</h1>
-      {row.completed_at && <span class={completedBadge}>{t('course.completed')}</span>}
+  <main class="wrap cp">
+    <div>
+      <nav aria-label={t('course.crumb')}>
+        <a href={`/${siteLang}/account`} class="cp-back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+          {t('course.back')}
+        </a>
+      </nav>
+      <div class="cp-titlerow">
+        <h1 class="f-head cp-title" lang={courseLang} dir={courseDir}>{courseName}</h1>
+        <span class="pill pill-glass">{row.completed_at ? t('course.completed') : t('course.statusProgress')}</span>
+      </div>
     </div>
 
-    <div class={courseLayout}>
-      <div class={courseMain}>
-        <iframe
-          src={muxEmbedUrl(viewed.mux[courseLang])}
-          class={videoFrame}
-          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-          allowfullscreen
-        ></iframe>
+    <section class="cp-progress" aria-label={t('course.progress')}>
+      <div class="cp-ptext">
+        <h2 class="f-head">{finished ? fmt(t('course.allDone'), { total }) : fmt(t('course.done'), { done, total })}</h2>
+        <p>{finished ? t('course.wellDone') : remaining === 1 ? t('course.remainingOne') : fmt(t('course.remainingMany'), { n: remaining })}</p>
+      </div>
+      <div class="cp-pbar">
+        <ProgressJar done={done} total={total} percent={percent} label={t('course.progressLabel')} />
+        <span class="f-head cp-pct" dir="ltr">{percent}%</span>
+      </div>
+    </section>
 
-        <h2 class={lessonHeading} lang={courseLang} dir={courseDir}>{viewed.title[courseLang]}</h2>
+    {finished && (
+      <section class="cp-celebrate">
+        <img src="/brand/starter-sticker.png" alt={t('course.celebrateAlt')} />
+        <div class="cp-ctext">
+          <h2 class="f-head">{t('course.celebrateTitle')}</h2>
+          <p>{t('course.celebrateText')}</p>
+        </div>
+        <a href={`/${siteLang}/account`} class="btn btn-primary btn-lg">{t('course.back')}</a>
+      </section>
+    )}
 
-        <button id="next-btn" class={nextBtn} data-course={courseId} data-lesson={viewedId} data-href={base}>
-          <span>{isLast ? t('course.finish') : t('course.next')}</span>
-          {!isLast && (
-            <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          )}
-        </button>
-        <p id="next-error" class="hidden text-sm text-red-600">{t('course.error')}</p>
+    <div class="cp-grid">
+      <div class="cp-main">
+        <div class="cp-video">
+          <iframe
+            src={muxEmbedUrl(viewed.mux[courseLang])}
+            title={viewedTitle}
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+            allowfullscreen
+          ></iframe>
+          <span class="pill cp-vpill">{fmt(t('course.lessonOf'), { n: viewedIndex + 1, total })}</span>
+        </div>
+
+        <div class="cp-lesson" lang={courseLang} dir={courseDir}>
+          <h2 class="f-head">{viewedTitle}</h2>
+          <p dir={siteLang === 'he' ? 'rtl' : 'ltr'} lang={siteLang}>{t('course.lessonDesc')}</p>
+        </div>
+
+        {!finished && (
+          <section class="cp-next" id="next-card">
+            {canAdvance ? (
+              <>
+                <div>
+                  <h2 class="f-head">{t('course.finishedWatching')}</h2>
+                  <p>{isLast ? t('course.finishedLastText') : t('course.finishedWatchingText')}</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-xl btn-block js-next" data-course={courseId} data-lesson={viewedId} data-href={base}>
+                  <Fragment set:html={checkSvg} />
+                  <span>{nextLabel}</span>
+                  {!isLast && <Fragment set:html={arrowSvg} />}
+                </button>
+                <p id="next-error" class="cp-err" role="alert" hidden>{t('course.error')}</p>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h2 class="f-head">{t('course.backToCurrent')}</h2>
+                  <p>{t('course.backToCurrentText')}</p>
+                </div>
+                <a href={base} class="btn btn-primary btn-xl btn-block">
+                  <span>{t('course.backToCurrent')}</span>
+                  <Fragment set:html={arrowSvg} />
+                </a>
+              </>
+            )}
+            <div class="cp-links">
+              {viewedIndex > 0
+                ? <a href={`${base}?lesson=${ids[viewedIndex - 1]}`} class="cp-prev">{t('course.prev')}</a>
+                : <span></span>}
+              <a href={mailto} class="cp-q">{t('course.question')}</a>
+            </div>
+          </section>
+        )}
+
+        {finished && (
+          <div class="cp-links">
+            {viewedIndex > 0
+              ? <a href={`${base}?lesson=${ids[viewedIndex - 1]}`} class="cp-prev">{t('course.prev')}</a>
+              : <span></span>}
+            <a href={mailto} class="cp-q">{t('course.question')}</a>
+          </div>
+        )}
       </div>
 
-      <aside class={coursePanel} aria-label={t('course.lessons')}>
-        <div class={panelHead}>
-          <h3 class={panelTitle}>{t('course.lessons')}</h3>
-          <span class={panelCount}>{currentIndex + 1} / {ids.length}</span>
-        </div>
-        <ol>
-          {ids.map((id, i) => {
-            const done = i < currentIndex || (finished && i === currentIndex);
-            const isCurrent = i === currentIndex && !done;
-            return (
-              <li class={lessonRow}>
-                <a href={`${base}?lesson=${id}`} class={lessonLink} aria-current={i === viewedIndex ? 'page' : undefined}>
-                  <span class={done ? dotDone : isCurrent ? dotCurrent : dotTodo}>{done ? '✓' : i + 1}</span>
-                  <span class={i === viewedIndex ? lessonTextActive : lessonText} lang={courseLang} dir={courseDir}>
-                    {lessons[id].title[courseLang]}
-                  </span>
-                </a>
-                {i < ids.length - 1 && (
-                  <span class={i < currentIndex ? railDone : railTodo} aria-hidden="true"></span>
-                )}
-              </li>
-            );
-          })}
-      
-        </ol>
-      </aside>
-           <button id="next-btn" class={nextBtn} data-course={courseId} data-lesson={viewedId} data-href={base}>
-          <span>{isLast ? t('course.finish') : t('course.next')}</span>
-          {!isLast && (
-            <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      <div class="cp-side">
+        <aside class="card cp-list" aria-label={t('course.lessons')}>
+          <div class="cp-lhead">
+            <h2>{t('course.lessons')}</h2>
+            <span dir="ltr">{done} / {total}</span>
+          </div>
+          <ol class="cp-ol">
+            {ids.map((id, i) => {
+              const isDone = i < currentIndex || (finished && i === currentIndex);
+              const isView = i === viewedIndex;
+              return (
+                <li>
+                  <a href={`${base}?lesson=${id}`} aria-current={isView ? 'page' : undefined}>
+                    <span class:list={['cp-dot', { 'is-done': isDone, 'is-view': isView }]}>
+                      {isDone
+                        ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        : i + 1}
+                    </span>
+                    <span class="cp-ltxt">
+                      <span class="cp-lname" lang={courseLang} dir={courseDir}>{lessons[id].title[courseLang]}</span>
+                      {isView && !isDone
+                        ? <span class="pill pill-blush">{t('course.statusNow')}</span>
+                        : isDone
+                          ? <span class="cp-lstat">{t('course.statusDone')}</span>
+                          : i === nextUp
+                            ? <span class="cp-lstat">{t('course.statusNext')}</span>
+                            : null}
+                    </span>
+                  </a>
+                  {i < total - 1 && <span class:list={['cp-rail', { 'is-done': i < currentIndex }]} aria-hidden="true"></span>}
+                </li>
+              );
+            })}
+          </ol>
+          {canAdvance && (
+            <div class="cp-sidenext">
+              <button type="button" class="btn btn-primary btn-lg btn-block js-next" data-course={courseId} data-lesson={viewedId} data-href={base}>
+                <span>{nextLabel}</span>
+                {!isLast && <Fragment set:html={arrowSvg} />}
+              </button>
+            </div>
           )}
-        </button>
+        </aside>
+      </div>
     </div>
-  </section>
+  </main>
+
+  {canAdvance && (
+    <div class="cp-sticky" id="next-sticky">
+      <button type="button" class="btn btn-primary btn-lg btn-block js-next" data-course={courseId} data-lesson={viewedId} data-href={base}>
+        <span>{nextLabel}</span>
+        {!isLast && <Fragment set:html={arrowSvg} />}
+      </button>
+    </div>
+  )}
 </BaseLayout>
 
 <script>
-  const btn = document.getElementById('next-btn') as HTMLButtonElement | null;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.js-next'));
   const err = document.getElementById('next-error');
 
-  btn?.addEventListener('click', async () => {
-    btn.disabled = true;
-    err?.classList.add('hidden');
-    try {
-      const res = await fetch('/api/progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseId: btn.dataset.course, lessonId: btn.dataset.lesson }),
-      });
-      if (!res.ok) throw new Error('failed');
-      window.location.href = btn.dataset.href!; // opens the saved lesson (the next one)
-    } catch {
-      btn.disabled = false;
-      err?.classList.remove('hidden');
-    }
-  });
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      buttons.forEach((b) => (b.disabled = true));
+      if (err) err.hidden = true;
+      try {
+        const res = await fetch('/api/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courseId: btn.dataset.course, lessonId: btn.dataset.lesson }),
+        });
+        if (!res.ok) throw new Error('failed');
+        window.location.href = btn.dataset.href!; // opens the saved lesson (the next one)
+      } catch {
+        buttons.forEach((b) => (b.disabled = false));
+        if (err) err.hidden = false;
+      }
+    })
+  );
+
+  // Phone: the bottom bar shows only while the big button is still further down the page.
+  const card = document.getElementById('next-card');
+  const sticky = document.getElementById('next-sticky');
+  if (card && sticky && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const below = !entry.isIntersecting && entry.boundingClientRect.top > 0;
+      sticky.classList.toggle('is-on', below);
+    }).observe(card);
+  }
 </script>

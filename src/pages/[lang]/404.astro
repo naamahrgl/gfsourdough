@@ -1,34 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { Title, Button, Box } from '../../components/ui';
 import { languages, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+import '../../styles/pages.css';
 
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
 }
 
-const lang = Astro.params.lang as Lang;
-
-const content = {
-  en: {
-    title: 'Page Not Found 😕',
-    message: "It looks like you've reached a page that doesn't exist.",
-    button: 'Back to Home',
-  },
-  he: {
-    title: 'העמוד לא נמצא 😕',
-    message: 'נראה שהגעתם לעמוד שלא קיים.',
-    button: 'חזרה לדף הבית',
-  },
-}[lang];
+const lang = Astro.params.lang;
+const currentLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
+const t = useTranslations(currentLang);
 ---
 
-<BaseLayout lang={lang} pageTitle={`404 | ${content.title}`} description={content.message} noindex>
-  <section class="min-h-[70vh] flex flex-col justify-center items-center text-center px-4">
-    <Box className="p-8 max-w-lg mx-auto flex flex-col items-center gap-6 border border-[var(--light)] rounded-lg shadow-md">
-      <Title text={content.title} size="lg" />
-      <p class="text-[1.1rem] text-[var(--light)] leading-relaxed">{content.message}</p>
-      <Button text={content.button} href={`/${lang}/`} variant="primary" />
-    </Box>
+<BaseLayout lang={currentLang} pageTitle={`404 | ${t('nf.title')}`} description={t('nf.text')} noindex>
+  <section class="wrap nf">
+    <div class="nf-art"><img src="/brand/starter-sticker.png" alt={t('nf.alt')} /></div>
+    <h1 class="f-head">{t('nf.title')}</h1>
+    <p>{t('nf.text')}</p>
+    <div class="nf-btns">
+      <a href={`/${currentLang}/`} class="btn btn-primary btn-lg">{t('nf.home')}</a>
+      <a href={`/${currentLang}/courses/`} class="btn btn-secondary btn-lg">{t('nf.courses')}</a>
+    </div>
   </section>
 </BaseLayout>

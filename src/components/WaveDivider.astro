@@ -1,0 +1,17 @@
+---
+// A wavy edge that repeats to any width. The wave sits on top; the colour fills below it.
+interface Props {
+  fill?: string;   // hex colour, e.g. '#3A2A21'
+  height?: number;
+  class?: string;
+  flip?: boolean;   // wave on the bottom edge: colour above the wave line
+}
+const { fill = '#3A2A21', height = 40, class: cls = '', flip = false } = Astro.props;
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='${height}' viewBox='0 0 96 40' preserveAspectRatio='none'><path d='M0,20 q24,-8 48,0 t48,0 L96,40 L0,40 Z' fill='${fill}'/></svg>`;
+const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+---
+<div
+  aria-hidden="true"
+  class={cls}
+  style={`height:${height}px;background-image:${url};background-size:96px ${height}px;background-repeat:repeat-x;${flip ? 'transform:scaleY(-1);' : ''}`}
+></div>

@@ -1,0 +1,47 @@
+/* Hannah design tokens + components. Import once in your base layout. */
+/* Fonts are loaded in BaseLayout.astro. Original: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Rubik:wght@400;500;600&display=swap "> */
+
+body{margin:0;background:#FBF6EC}
+/* Put class="hn" on <body> (or rename .hn to body). */
+.hn{--paper:#FBF6EC;--dough:#F1E2C4;--bubble:#E2C99A;--glass:#D8E5E1;--blush:#E9A28C;--cocoa:#3A2A21;--ink-2:#4F3D33;--muted:#6B5446;--line:#E6D9C2;--card:#FFFDF8;--field:#CDBFA6;
+  font-family:'Rubik',system-ui,sans-serif;color:var(--cocoa);background:var(--paper);-webkit-font-smoothing:antialiased;line-height:1.5}
+.hn,.hn *{box-sizing:border-box}
+.hn a{color:inherit}
+.hn a:hover{color:var(--ink-2)}
+.hn h1,.hn h2,.hn h3,.hn h4,.hn p{margin:0}
+.f-head{font-family:'Fredoka','Rubik',system-ui,sans-serif;font-weight:600;letter-spacing:-0.005em;line-height:1.08}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font-family:'Rubik',system-ui,sans-serif;font-weight:600;font-size:16px;line-height:1;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn-primary,.hn a.btn-primary{background:var(--cocoa);color:var(--paper)}
+.hn a.btn-primary:hover,.btn-primary:hover{background:#24190F;color:var(--paper)}
+.hn a.btn-secondary,.btn-secondary{background:transparent;color:var(--cocoa);box-shadow:inset 0 0 0 2px var(--cocoa)}
+.hn a.btn-blush,.btn-blush{background:var(--blush);color:var(--cocoa)}
+.btn-lg{min-height:60px;padding:0 34px;font-size:18px}
+.btn-xl{min-height:72px;padding:0 36px;font-size:20px}
+.btn-block{width:100%}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn:focus-visible,.input:focus-visible,select:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;background:var(--dough);color:var(--cocoa);white-space:nowrap}
+.pill-glass{background:var(--glass)}
+.pill-blush{background:var(--blush)}
+.pill-line{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cocoa)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:28px}
+.label{font-size:14px;font-weight:600}
+.input{width:100%;height:52px;border:1.5px solid var(--field);border-radius:14px;background:#fff;padding:0 16px;font-family:inherit;font-size:16px;color:var(--cocoa)}
+textarea.input{height:auto;min-height:120px;padding:14px 16px;resize:vertical}
+.sel{position:relative;display:block}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;height:52px;border:1.5px solid var(--field);border-radius:14px;background:#fff;padding-block:0;padding-inline:16px 44px;font-family:inherit;font-size:16px;color:var(--cocoa)}
+.sel svg{position:absolute;inset-inline-end:16px;top:50%;margin-top:-6px;pointer-events:none}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}
+.wrap>*{min-width:0}
+@media(min-width:1100px){.wrap{padding:0 40px}}
+.prose p{font-size:18px;line-height:1.7;color:var(--ink-2)}
+.prose h2{font-family:'Fredoka','Rubik',system-ui,sans-serif;font-weight:600;font-size:30px;line-height:1.15;color:var(--cocoa)}
+.m .prose p{font-size:17px}
+.m .prose h2{font-size:26px}
+.nav a{text-decoration:none;font-size:16px;font-weight:500}
+.check{width:24px;height:24px;flex-shrink:0;border-radius:8px;border:2px solid var(--cocoa);display:flex;align-items:center;justify-content:center;background:#fff}
+.check.on{background:var(--cocoa)}
+.input.err{border-color:#B3412E;box-shadow:0 0 0 3px #F6D5CD}
+.err-msg{display:flex;align-items:center;gap:6px;font-size:14px;color:#9C3524;font-weight:500}
+.hint{font-size:13px;color:var(--muted)}

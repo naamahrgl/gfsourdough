@@ -2,18 +2,22 @@
 export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProgressJar from '../../components/ProgressJar.astro';
+import AccountDetails from '../../components/AccountDetails.tsx';
+import LogoutButton from '../../components/LogoutButton.tsx';
 import { languages, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/utils';
-import { getCourse } from '../../lib/courses';
-import {
-  accountWrap, accountHeading, accountSub, accountSection, accountSectionTitle,
-  accountCard, accountCardTitle, accountCardMeta, progressTrack, progressFill,
-  primaryBtn, secondaryBtn,
-} from '../../styles/styles';
+import { getCourse, lessons } from '../../lib/courses';
+import { products } from '../../lib/products';
+import { site } from '../../lib/site';
+import '../../styles/course.css';
+import '../../styles/account.css';
 
 const { lang } = Astro.params;
 const siteLang: Lang = (lang && lang in languages ? lang : 'en') as Lang;
 const t = useTranslations(siteLang);
+const fmt = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
 const user = Astro.locals.user;
 if (!user) {
@@ -32,54 +36,129 @@ const { data: rows } = await Astro.locals.supabase
   .eq('user_id', user.id)
   .order('updated_at', { ascending: false });
 
+// Starter type (e.g. "living sourdough") from the course id "weekly_wet_he"
+const starterName = (courseId: string) => {
+  for (const p of products) {
+    const opt = p.variantGroup?.options.find((o) => courseId.startsWith(`${o.id}_`));
+    if (opt) return opt.label[siteLang];
+  }
+  return '';
+};
+
 const myCourses = (rows ?? []).flatMap((row) => {
   const course = getCourse(row.course_id);
   if (!course) return []; // ignore rows of unknown courses
-  const total = course.lessons.length;
-  const index = Math.max(0, course.lessons.indexOf(row.lesson_id ?? ''));
+  const ids = course.lessons;
+  const total = ids.length;
+  const index = Math.max(0, ids.indexOf(row.lesson_id ?? ''));
   const finished = !!row.completed_at && index === total - 1;
+  const done = finished ? total : index;
+  const currentLesson = lessons[ids[index]].title[course.lang];
   return [{
     id: row.course_id as string,
     title: course.title[siteLang],
-    meta: `${languages[course.lang]} · ${finished ? t('course.completed') : `${t('account.lesson')} ${index + 1} / ${total}`}`,
+    courseLang: course.lang,
+    meta: fmt(t('account.courseMeta'), { lang: languages[course.lang], starter: starterName(row.course_id) }),
+    total, done, index, finished, currentLesson,
     percent: finished ? 100 : Math.round((index / total) * 100),
-    label: finished ? t('account.review') : index > 0 ? t('account.resume') : t('account.start'),
+    label: finished ? t('account.review') : index > 0 ? fmt(t('account.continue'), { lesson: currentLesson }) : t('account.start'),
   }];
 });
 
-const name = profile?.full_name || user.email;
+const fullName = profile?.full_name ?? '';
+const firstName = fullName.trim().split(/\s+/)[0] || user.email?.split('@')[0] || '';
+const active = myCourses.find((c) => !c.finished);
+const sub = myCourses.length === 0
+  ? t('account.welcome')
+  : active
+    ? fmt(t('account.waiting'), { n: active.index + 1 })
+    : t('account.allFinished');
 ---
 
-<BaseLayout lang={siteLang} pageTitle={t('account.title')} description={t('account.title')}>
-  <section class={accountWrap}>
-    <div>
-      <h1 class={accountHeading}>{t('account.title')}</h1>
-      <p class={accountSub}>{name}</p>
+<BaseLayout lang={siteLang} pageTitle={t('account.title')} description={t('account.title')} noindex>
+  <main class="wrap ac">
+    <div class="ac-head">
+      <div>
+        <div class="eyebrow">{t('account.title')}</div>
+        <h1 class="f-head">{fmt(t('account.hi'), { name: firstName })}</h1>
+        <p>{sub}</p>
+      </div>
+      <img src="/brand/starter-sticker.png" alt="" class="ac-jar" width="120" height="150" />
     </div>
 
-    <div class={accountSection}>
-      <h2 class={accountSectionTitle}>{t('account.myCourses')}</h2>
+    <div class="ac-layout">
+      <nav class="ac-nav" aria-label={t('account.title')}>
+        <a href="#courses" aria-current="true">{t('account.myCourses')}</a>
+        <a href="#details">{t('account.details')}</a>
+        <hr />
+        <div class="ac-logout-d">
+          <LogoutButton client:only="react" lang={siteLang} label={t('account.logout')} className="ac-logout-btn" />
+        </div>
+      </nav>
 
-      {myCourses.length === 0 ? (
-        <p class="text-gray-600">{t('account.noCourses')}</p>
-      ) : (
-        myCourses.map((c) => (
-          <article class={accountCard}>
-            <div>
-              <h3 class={accountCardTitle}>{c.title}</h3>
-              <p class={accountCardMeta}>{c.meta}</p>
-            </div>
-            <div class={progressTrack} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={c.percent}>
-              <div class={progressFill} style={`width:${c.percent}%`}></div>
-            </div>
-            <a href={`/${siteLang}/courses/${c.id}`} class={primaryBtn}>{c.label}</a>
-          </article>
-        ))
-      )}
+      <div class="ac-content">
+        <section class="ac-sec" id="courses">
+          <h2 class="f-head">{t('account.myCourses')}</h2>
+
+          {myCourses.length === 0 ? (
+            <p class="ac-empty">{t('account.noCourses')}</p>
+          ) : (
+            myCourses.map((c) => (
+              <article class="card ac-course">
+                <div class="ac-cover">
+                  <span class="pill ac-pill">{fmt(t('account.lessonsPill'), { n: c.total })}</span>
+                  <img src="/brand/starter-sticker.png" alt="" />
+                </div>
+                <div class="ac-cbody">
+                  <div>
+                    <h3 class="f-head">{c.title}</h3>
+                    <p class="ac-meta">{c.meta}</p>
+                  </div>
+                  <div>
+                    <div class="ac-prow">
+                      <span>{fmt(t('account.doneOf'), { done: c.done, total: c.total })}</span>
+                      <span dir="ltr">{c.percent}%</span>
+                    </div>
+                    <ProgressJar done={c.done} total={c.total} percent={c.percent} label={t('course.progressLabel')} />
+                  </div>
+                  <a href={`/${siteLang}/courses/${c.id}`} class="btn btn-primary btn-lg">
+                    <span lang={c.index > 0 && !c.finished ? c.courseLang : undefined}>{c.label}</span>
+                  </a>
+                </div>
+              </article>
+            ))
+          )}
+
+          <a href={`/${siteLang}/courses`} class="btn btn-secondary" style="align-self:flex-start">
+            {myCourses.length ? t('account.moreCourses') : t('account.browseCourses')}
+          </a>
+        </section>
+
+        <section class="ac-sec" id="details">
+          <h2 class="f-head">{t('account.details')}</h2>
+          <AccountDetails
+            client:only="react"
+            lang={siteLang}
+            initialName={fullName}
+            email={user.email ?? ''}
+            contactEmail={site.contactEmail}
+          />
+        </section>
+
+        <div class="ac-logout-m">
+          <LogoutButton client:only="react" lang={siteLang} label={t('account.logout')} className="btn btn-secondary btn-block" />
+        </div>
+      </div>
     </div>
-
-    <a href={`/${siteLang}/courses`} class={secondaryBtn}>
-      {myCourses.length ? t('account.moreCourses') : t('account.browseCourses')}
-    </a>
-  </section>
+  </main>
 </BaseLayout>
+
+<script>
+  // Highlight the tab of the section you click
+  const links = document.querySelectorAll<HTMLAnchorElement>('.ac-nav a[href^="#"]');
+  links.forEach((a) =>
+    a.addEventListener('click', () => {
+      links.forEach((l) => l.setAttribute('aria-current', String(l === a)));
+    })
+  );
+</script>

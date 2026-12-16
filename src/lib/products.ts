@@ -36,7 +36,7 @@ export const products: Product[] = [
       he: 'החוויה המלאה — מחמצת פיזית ומחברת מתכונים, בתוספת גישה דיגיטלית לקורס.',
     },
     price: 89,
-    image: '/Logo.jpg',
+    image: '/brand/starter-sticker.png', // TODO: real product photo
     fulfillment: 'hybrid',
     courseLanguages: ['en', 'he'],
     isCourse: true,

@@ -12,12 +12,11 @@ interface UserMenuProps {
   iconClassName?: string;
 }
 
-// Matches astro-icon's `fa6-solid:user` (Font Awesome 6 Solid) path data,
-// since the Icon component from 'astro-icon/components' is Astro-only and
-// can't render inside this client-side React island.
+// Account icon (same style as the cart icon).
 const PersonIcon = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
-    <path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z" />
+  <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6" />
   </svg>
 );
 
@@ -52,11 +51,12 @@ export function UserMenu({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (loading) return null;
+  // Keep the space while loading so the header doesn't jump.
+  if (loading) return <span className={buttonClassName} aria-hidden="true" />;
 
   if (!isAuthenticated) {
     return (
-      <a href={loginHref} className={buttonClassName} aria-label="Log in">
+      <a href={loginHref} className={buttonClassName} aria-label={accountLabel}>
         <PersonIcon className={iconClassName} />
       </a>
     );
@@ -75,7 +75,7 @@ async function handleSignOut() {
     <div className="user-menu-wrapper" ref={menuRef}>
       <button
         className={buttonClassName}
-        aria-label="Account menu"
+        aria-label={accountLabel}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
@@ -83,7 +83,7 @@ async function handleSignOut() {
       </button>
 
       {open && (
-        <div className="user-menu-dropdown">
+        <div className="user-menu-dropdown" dir={document.documentElement.dir || 'ltr'}>
           <p className="user-menu-name">{displayName}</p>
 <a href={accountHref} className="user-menu-signout">{accountLabel}</a>
 <button className="user-menu-signout" onClick={handleSignOut}>
